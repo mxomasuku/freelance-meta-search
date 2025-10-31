@@ -5,8 +5,11 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Listing;
 use App\Models\Source;
+use App\Services\ListingNormalizer;
 use App\Services\Ingestors\RemotiveIngestor;
-use App\Services\ListingNormalizer; // <- adjust if you kept it under Ingestors
+use App\Services\Ingestors\RemoteOkIngestor;
+use App\Services\Ingestors\WwrRssIngestor;
+use GuzzleHttp\Client;
 
 class ListingController extends Controller
 {
@@ -36,19 +39,33 @@ class ListingController extends Controller
 
         $page = $base->orderByDesc('posted_at')->paginate($perPage);
 
-        // 2) If forced refresh OR nothing found, fetch from Remotive then re-query
+        // 2) If forced refresh OR nothing found, fetch from multiple sources then re-query
         if (($refresh || $page->total() === 0) && $q !== '') {
-            $src = Source::firstOrCreate(
-                ['key' => 'remotive'],
-                ['name' => 'Remotive Jobs', 'base_url' => 'https://remotive.com', 'enabled' => true]
-            );
+            $client = new Client(['timeout' => 20]);
 
-            $ing  = new RemotiveIngestor();
-            $dtos = $ing->fetch($q, ['limit' => 50]);
+            $ingestors = [
+                new RemotiveIngestor($client),
+                new RemoteOkIngestor($client),
+                new WwrRssIngestor($client),
+            ];
 
-            foreach ($dtos as $dto) {
-                $arr = ListingNormalizer::toArray($dto, $src);
-                Listing::updateOrCreate(['url' => $arr['url']], $arr);
+            foreach ($ingestors as $ing) {
+                $src = Source::updateOrCreate(
+                    ['key' => $ing->sourceKey()],
+                    ['name' => $ing->sourceName(), 'base_url' => $ing->baseUrl(), 'enabled' => true]
+                );
+                if (!$src->enabled) {
+                    continue;
+                }
+
+                $dtos = $ing->fetch($q, ['limit' => 50]);
+
+                foreach ($dtos as $dto) {
+                    $arr = ListingNormalizer::toArray($dto, $src);
+                    if (!empty($arr['url'])) {
+                        Listing::updateOrCreate(['url' => $arr['url']], $arr);
+                    }
+                }
             }
 
             // Re-run the same query to return fresh results

@@ -1,26 +1,44 @@
 {
-    "$schema": "https://json.schemastore.org/package.json",
-    "private": true,
-    "type": "module",
-    "scripts": {
-        "build": "vite build",
-        "dev": "vite"
-    },
-    "devDependencies": {
-        "@tailwindcss/forms": "^0.5.10",
-        "@tailwindcss/typography": "^0.5.18",
-        "@tailwindcss/vite": "^4.0.0",
-        "@vitejs/plugin-react": "^5.0.3",
-        "autoprefixer": "^10.4.21",
-        "axios": "^1.11.0",
-        "concurrently": "^9.0.1",
-        "laravel-vite-plugin": "^2.0.0",
-        "postcss": "^8.5.6",
-        "tailwindcss": "^4.1.13",
-        "vite": "^7.0.4"
-    },
-    "dependencies": {
-        "react": "^19.1.1",
-        "react-dom": "^19.1.1"
-    }
+  "$schema": "https://json.schemastore.org/package.json",
+  "name": "freelance-meta-search",
+  "version": "1.0.0",
+  "description": "A meta-search engine for freelance job listings (Laravel + React + Tailwind + Vite)",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "lint": "eslint ./resources/js --ext .js,.jsx --max-warnings=0",
+    "format": "prettier --write ./resources/js",
+    "postinstall": "echo '✅ Dependencies installed successfully.'"
+  },
+  "dependencies": {
+    "axios": "^1.7.7",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^6.26.2"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.1",
+    "autoprefixer": "^10.4.21",
+    "laravel-vite-plugin": "^2.0.1",
+    "postcss": "^8.5.6",
+    "tailwindcss": "^3.4.18",
+    "vite": "^7.1.0"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=9.0.0"
+  },
+  "keywords": [
+    "laravel",
+    "vite",
+    "react",
+    "tailwindcss",
+    "freelance",
+    "meta-search"
+  ],
+  "author": "Mxolisi Blessed Masuku",
+  "license": "MIT"
 }
