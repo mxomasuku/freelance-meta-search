@@ -13,7 +13,7 @@ use App\Http\Controllers\TalentController;
 | API Routes
 |--------------------------------------------------------------------------
 | These routes are stateless (token-based). Always call them as /api/...
-| No CSRF required. Sanctum protects the authenticated group.
+| Sanctum handles authentication via personal access tokens.
 |
 | Quick checks:
 |   php artisan route:list --path=api
@@ -26,26 +26,31 @@ Route::get('/health', fn () => response()->json([
 ]));
 
 // --- Public endpoints ---
-Route::get('/listings', [ListingController::class, 'index']); // search meta listings
+Route::get('/listings', [ListingController::class, 'index']); // Meta job search
 
 // --- Auth (public) ---
 Route::post('/auth/register', [AuthController::class, 'register']);
 Route::post('/auth/login',    [AuthController::class, 'login']);
 
-// --- Authenticated (Sanctum) ---
+// --- Authenticated (Sanctum-protected) ---
 Route::middleware('auth:sanctum')->group(function () {
 
-    // session/token maintenance
+    // Session / token maintenance
     Route::get('/auth/me',      [AuthController::class, 'me']);
     Route::post('/auth/logout', [AuthController::class, 'logout']);
 
     // ---- Client-only ----
     Route::middleware('role:client')->group(function () {
-        // Post and manage your own jobs (examples; implement controllers)
-        Route::post('/jobs',   [ClientJobController::class, 'store']);   // create a job
-        Route::get('/jobs/my', [ClientJobController::class, 'myJobs']);  // list my jobs
+
+        // Create and manage your own job listings
+        Route::post('/jobs',    [ClientJobController::class, 'store']);   // POST new job
+        Route::get('/jobs/my',  [ClientJobController::class, 'myJobs']);  // GET current user's jobs
+        // Optional future expansion
         // Route::put('/jobs/{id}', [ClientJobController::class, 'update']);
         // Route::delete('/jobs/{id}', [ClientJobController::class, 'destroy']);
+
+        // Talent search (client-only)
+        Route::get('/talent/search', [TalentController::class, 'search']); // GET search for talent
     });
 
     // ---- Talent-only ----

@@ -1,18 +1,20 @@
 // resources/js/state/AuthContext.jsx
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { api } from '../lib/api';
 
 const AuthCtx = createContext(null);
 
 export function AuthProvider({ children }) {
+  const nav = useNavigate();
   const [token, setToken] = useState(() => localStorage.getItem('token') || '');
-  const [user,  setUser]  = useState(() => {
+  const [user, setUser] = useState(() => {
     const raw = localStorage.getItem('user');
     return raw ? JSON.parse(raw) : null;
   });
   const [loading, setLoading] = useState(false);
 
-  // Validate token and hydrate user on mount / token change
+  // Validate token and hydrate user
   useEffect(() => {
     let cancelled = false;
     (async () => {
@@ -27,11 +29,12 @@ export function AuthProvider({ children }) {
         }
       } catch {
         if (!cancelled) {
-          // invalid/expired token
+          // Token invalid/expired -> cleanup + redirect
           setToken('');
           setUser(null);
           localStorage.removeItem('token');
           localStorage.removeItem('user');
+          nav('/login', { replace: true });
         }
       } finally {
         if (!cancelled) setLoading(false);
@@ -39,7 +42,7 @@ export function AuthProvider({ children }) {
     })();
 
     return () => { cancelled = true; };
-  }, [token]);
+  }, [token, nav]);
 
   const login = async (email, password) => {
     const resp = await api('/auth/login', {
@@ -56,7 +59,7 @@ export function AuthProvider({ children }) {
   const register = async (payload) => {
     const resp = await api('/auth/register', {
       method: 'POST',
-      body: payload, // { name, email, password, role, ... }
+      body: payload,
     });
     setToken(resp.token);
     localStorage.setItem('token', resp.token);
@@ -66,13 +69,17 @@ export function AuthProvider({ children }) {
   };
 
   const logout = async () => {
-    if (token) {
-      try { await api('/auth/logout', { method: 'POST', token }); } catch {}
+    try {
+      if (token) await api('/auth/logout', { method: 'POST', token });
+    } catch (e) {
+      console.warn('Logout error:', e);
+    } finally {
+      setToken('');
+      setUser(null);
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
+      nav('/login', { replace: true }); 
     }
-    setToken('');
-    setUser(null);
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
   };
 
   const value = useMemo(

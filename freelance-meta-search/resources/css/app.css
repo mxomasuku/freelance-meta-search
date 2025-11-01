@@ -2,21 +2,10 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Tell Tailwind where to scan for class names */
-@source "../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php";
-@source "../../storage/framework/views/*.php";
-@source "../views/**/*.blade.php";
-@source "../js/**/*.{js,jsx,ts,tsx}";
-
-/* Theme tokens (v4) */
-@theme {
-  --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji','Segoe UI Emoji','Segoe UI Symbol','Noto Color Emoji';
-}
-
-/* Optional: brand tokens */
+/* Optional brand tokens */
 :root {
-  --bg: #1C1C1E;
-  --card: #2C2C2E;
-  --field: #3A3A3C;
-  --accent: #F97316;
+  --bg: #111219;
+  --card: #171823;
+  --field: #1f2230;
+  --accent: #f97316; /* orange */
 }
