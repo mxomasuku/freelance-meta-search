@@ -51,6 +51,8 @@ Route::middleware('auth:sanctum')->group(function () {
 
         // Talent search (client-only)
         Route::get('/talent/search', [TalentController::class, 'search']); // GET search for talent
+        // routes/api.php (inside the client-only group)
+        Route::get('/talent/{id}', [TalentController::class, 'show']); // view single talent
     });
 
     // ---- Talent-only ----

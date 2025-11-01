@@ -2,28 +2,7 @@
 import React, { useState } from 'react'
 import { useAuth } from '../state/AuthContext'
 import JobSearch from '../components/JobSearch'
-
-function PreferencesPanel() {
-  return (
-    <aside className="rounded-2xl p-5 bg-[#1E1E20] border border-white/10 lg:sticky lg:top-8 h-fit">
-      <h3 className="text-lg font-semibold mb-3">Your preferences</h3>
-      <div className="space-y-3 text-sm">
-        <div className="flex items-center justify-between">
-          <span className="text-slate-400">Preferred roles</span>
-          <span className="px-2 py-1 text-xs rounded bg-slate-900 border border-white/10">react, node</span>
-        </div>
-        <div className="flex items-center justify-between">
-          <span className="text-slate-400">Locations</span>
-          <span className="px-2 py-1 text-xs rounded bg-slate-900 border border-white/10">remote</span>
-        </div>
-        <button className="w-full mt-2 px-3 py-2 rounded-lg bg-orange-500 text-slate-900 font-semibold hover:bg-orange-400">
-          Edit preferences
-        </button>
-        <p className="text-xs text-slate-500">Wire this to <code>/api/preferences</code> later.</p>
-      </div>
-    </aside>
-  )
-}
+import PreferencesPanelModal from '../components/PreferencesPanelModal'
 
 export default function TalentDashboard() {
   const { user, logout } = useAuth()
@@ -82,8 +61,17 @@ export default function TalentDashboard() {
                 <JobSearch />
               </div>
 
-              {/* RIGHT: preferences (1 col) */}
-              <PreferencesPanel />
+              {/* RIGHT: just a card with "Edit preferences" button that opens a modal */}
+              <aside className="rounded-2xl p-5 bg-[#1E1E20] border border-white/10 lg:sticky lg:top-8 h-fit">
+                <h3 className="text-lg font-semibold mb-3">Your preferences</h3>
+                <p className="text-sm text-slate-400 mb-3">
+                  Keep this lean. Open the modal to update what matters.
+                </p>
+                <PreferencesPanelModal />
+                <p className="mt-3 text-xs text-slate-500">
+                  This will wire to <code>/api/preferences</code>.
+                </p>
+              </aside>
             </div>
           ) : (
             <div className="rounded-2xl p-5 bg-[#1E1E20] border border-white/10">

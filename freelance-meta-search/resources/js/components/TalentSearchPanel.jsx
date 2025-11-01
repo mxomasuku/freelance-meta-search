@@ -1,8 +1,11 @@
+// resources/js/components/TalentSearchPanel.jsx (your current file)
 import React, { useEffect, useMemo, useState } from 'react'
 import { api } from '../lib/api'
 import { useAuth } from '../state/AuthContext'
+import { useNavigate } from 'react-router-dom'
 
 export default function TalentSearchPanel() {
+  const nav = useNavigate()
   const { token } = useAuth()
   const [params, setParams] = useState({ query: '', location: '', min_experience: '' })
   const [rows, setRows] = useState([])
@@ -62,7 +65,11 @@ export default function TalentSearchPanel() {
           const prof  = u.profile_json || {}
           const skills = (prefs.skills || []).slice(0, 8)
           return (
-            <div key={u.id} className="rounded-xl p-4 bg-[#121214] border border-white/10">
+            <button
+              key={u.id}
+              onClick={() => nav(`/client/talent/${u.id}`)}
+              className="text-left rounded-xl p-4 bg-[#121214] border border-white/10 hover:border-orange-400/50 hover:bg-[#171719] transition"
+            >
               <div className="flex items-start justify-between">
                 <div>
                   <div className="font-semibold">{u.email}</div>
@@ -82,7 +89,7 @@ export default function TalentSearchPanel() {
               <div className="mt-3 text-xs text-slate-500">
                 Joined {u.created_at ? new Date(u.created_at).toLocaleDateString() : '—'}
               </div>
-            </div>
+            </button>
           )
         })}
         {!loading && rows.length === 0 && !err && (
