@@ -1,0 +1,7 @@
+<configuration>
+  <!-- Use Spring Boot's default console/file appenders & patterns -->
+  <include resource="org/springframework/boot/logging/logback/base.xml"/>
+
+  <!-- Optional: tweak root level -->
+  <root level="INFO"/>
+</configuration>
