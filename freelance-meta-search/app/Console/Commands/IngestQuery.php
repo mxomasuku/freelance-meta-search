@@ -24,7 +24,7 @@ class IngestQuery extends Command
 
         $client = new Client(['timeout' => 20, 'headers' => ['Accept' => 'application/json']]);
 
-        /** @var SourceIngestor[] $ingestors */
+  
         $ingestors = [
             new RemotiveIngestor($client),
             new RemoteOkIngestor($client),
@@ -34,7 +34,7 @@ class IngestQuery extends Command
         $total = 0;
 
         foreach ($ingestors as $ing) {
-            // Ensure a Source row exists/enabled for this ingestor
+          
             $src = Source::updateOrCreate(
                 ['key' => $ing->sourceKey()],
                 ['name' => $ing->sourceName(), 'base_url' => $ing->baseUrl() ?? null, 'enabled' => true]

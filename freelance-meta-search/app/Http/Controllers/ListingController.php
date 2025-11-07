@@ -39,7 +39,7 @@ class ListingController extends Controller
 
         $page = $base->orderByDesc('posted_at')->paginate($perPage);
 
-        // 2) If forced refresh OR nothing found, fetch from multiple sources then re-query
+    //Force refresh if requested or no results found
         if (($refresh || $page->total() === 0) && $q !== '') {
             $client = new Client(['timeout' => 20]);
 

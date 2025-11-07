@@ -7,7 +7,7 @@ use Illuminate\Foundation\Configuration\Middleware;
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         web: __DIR__ . '/../routes/web.php',
-        api: __DIR__ . '/../routes/api.php', // <-- Make sure this line exists
+        api: __DIR__ . '/../routes/api.php', 
         commands: __DIR__ . '/../routes/console.php',
         health: '/up',
     )
@@ -20,7 +20,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // Register middleware aliases
         $middleware->alias([
             'verified' => \App\Http\Middleware\EnsureEmailIsVerified::class,
-            'role'     => \App\Http\Middleware\RoleMiddleware::class, // ✅ Added alias for RoleMiddleware
+            'role'     => \App\Http\Middleware\RoleMiddleware::class, 
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {

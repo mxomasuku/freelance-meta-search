@@ -10,7 +10,7 @@ final class ListingDTO {
     public ?string $company,
     public string $url,
     public ?string $location,
-    public string $rateType,     // hourly|fixed|unknown
+    public string $rateType,     
     public ?float $rateMin,
     public ?float $rateMax,
     public array $skills,

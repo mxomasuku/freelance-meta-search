@@ -10,14 +10,14 @@ use Illuminate\Support\Facades\DB;
 
 class TalentController extends Controller
 {
-    // -----------------------------
-    // GET /api/preferences  (role:talent)
-    // -----------------------------
+  
+    // GET /api/preferences  
+ 
     public function showPreferences(Request $request)
     {
         $user = $request->user();
 
-        // Double-check (routes already guard this)
+    
         if ($user->role !== 'talent') {
             return response()->json(['message' => 'Forbidden'], 403);
         }
@@ -37,9 +37,9 @@ class TalentController extends Controller
         return response()->json($prefs);
     }
 
-    // -----------------------------
-    // POST /api/preferences  (role:talent)
-    // -----------------------------
+
+    // POST /api/preferences 
+  
     public function updatePreferences(Request $request)
     {
         $user = $request->user();
@@ -72,7 +72,7 @@ class TalentController extends Controller
             }
         }
 
-        // Upsert without nuking unspecified fields
+
         $prefs = TalentPreference::updateOrCreate(
             ['user_id' => $user->id],
             [
@@ -93,17 +93,14 @@ class TalentController extends Controller
         ]);
     }
 
-    // ------------------------------------------------------------
-    // GET /api/talent/search?query=&location=&min_experience=
-    // (client-only route per your routes/api.php)
-    // ------------------------------------------------------------
+
     public function search(Request $req)
     {
         $qStr   = trim((string)$req->query('query', ''));
         $loc    = trim((string)$req->query('location', ''));
-        $minExp = (int)$req->query('min_experience', 0); // optional, only if you later store it
+        $minExp = (int)$req->query('min_experience', 0); 
 
-        // Base: talent users + their preferences (LEFT JOIN)
+   
         $query = User::query()
             ->where('users.role', 'talent')
             ->leftJoin('talent_preferences as tp', 'tp.user_id', '=', 'users.id')
@@ -112,7 +109,6 @@ class TalentController extends Controller
                 'users.email',
                 'users.role',
                 'users.created_at',
-                // if your users table has json columns, they will just be null if absent — harmless
                 DB::raw('users.profile_json as profile_json'),
                 DB::raw('tp.roles as tp_roles'),
                 DB::raw('tp.locations as tp_locations'),
@@ -122,7 +118,7 @@ class TalentController extends Controller
                 DB::raw('tp.remote_only as tp_remote_only'),
             ]);
 
-        // Keyword search across email + preferences arrays (LIKE over JSON text = pragmatic + cross-DB)
+
         if ($qStr !== '') {
             $like = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $qStr) . '%';
             $query->where(function ($w) use ($like) {
@@ -132,28 +128,21 @@ class TalentController extends Controller
             });
         }
 
-        // Location filter: search locations array or (if present) profile_json
         if ($loc !== '') {
             $likeLoc = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $loc) . '%';
             $query->where(function ($w) use ($likeLoc) {
                 $w->where('tp.locations', 'like', $likeLoc)
-                  ->orWhere('users.profile_json', 'like', $likeLoc); // safe even if column missing (will be null)
+                  ->orWhere('users.profile_json', 'like', $likeLoc); 
             });
         }
 
-        // Optional min_experience filter — only apply if you later add a numeric field.
-        // Example (uncomment if you add `tp.experience_years` integer column):
-        // if ($minExp > 0) {
-        //     $query->where('tp.experience_years', '>=', $minExp);
-        // }
-
+       
         $rows = $query->orderByDesc('users.created_at')
             ->limit(60)
             ->get();
 
-        // Normalize output to what your frontend expects
+ //prep for frontend display
         $out = $rows->map(function ($r) {
-            // joined columns come as strings from the query builder, decode safely
             $decode = function ($value, $fallback = []) {
                 if (is_array($value)) return $value;
                 if (is_string($value) && $value !== '') {
@@ -192,14 +181,13 @@ class TalentController extends Controller
         return response()->json($out->values());
     }
 
-    // app/Http/Controllers/TalentController.php (add this method)
 public function show(Request $request, $id)
 {
     $user = \App\Models\User::query()
         ->where('role', 'talent')
         ->findOrFail($id);
 
-    // If you have a separate TalentPreference model, include it:
+
     $pref = \App\Models\TalentPreference::where('user_id', $user->id)->first();
 
     return response()->json([
@@ -207,7 +195,6 @@ public function show(Request $request, $id)
         'email'            => $user->email,
         'role'             => $user->role,
         'created_at'       => $user->created_at,
-        // prefer dedicated table, fallback to JSON columns on users
         'preferences'      => $pref ? [
             'roles'       => $pref->roles ?? [],
             'locations'   => $pref->locations ?? [],

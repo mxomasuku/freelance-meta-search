@@ -16,7 +16,6 @@ class AuthController extends Controller
             'email'    => ['required','email','max:255','unique:users,email'],
             'password' => ['required','string','min:8'],
             'role'     => ['required', Rule::in(['client','talent'])],
-            // Optional structured props:
             'preferences' => ['array'], // for talent
             'profile'     => ['array'], // for client
         ]);
@@ -52,7 +51,7 @@ class AuthController extends Controller
             return response()->json(['message' => 'Invalid credentials'], 422);
         }
 
-        // Optionally delete old tokens: $user->tokens()->delete();
+
         $token = $user->createToken('web')->plainTextToken;
 
         return [
@@ -69,7 +68,7 @@ class AuthController extends Controller
 
     public function logout(Request $req)
     {
-        // Invalidate the current token
+
         $req->user()->currentAccessToken()?->delete();
 
         return ['ok' => true];

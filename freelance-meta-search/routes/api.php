@@ -45,10 +45,7 @@ Route::middleware('auth:sanctum')->group(function () {
         // Create and manage your own job listings
         Route::post('/jobs',    [ClientJobController::class, 'store']);   // POST new job
         Route::get('/jobs/my',  [ClientJobController::class, 'myJobs']);  // GET current user's jobs
-        // Optional future expansion
-        // Route::put('/jobs/{id}', [ClientJobController::class, 'update']);
-        // Route::delete('/jobs/{id}', [ClientJobController::class, 'destroy']);
-
+    
         // Talent search (client-only)
         Route::get('/talent/search', [TalentController::class, 'search']); // GET search for talent
         // routes/api.php (inside the client-only group)
