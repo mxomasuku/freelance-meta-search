@@ -3,7 +3,8 @@ spring:
     url: jdbc:postgresql://localhost:5432/appdb
     username: app
     password: app
-
+  main:
+    allow-bean-definition-overriding: true
   jpa:
     hibernate:
       ddl-auto: validate
@@ -15,6 +16,10 @@ spring:
   flyway:
     enabled: true
     locations: classpath:db/migration
+
+logging:
+  level:
+    org.springframework.security: DEBUG
 
 app:
   jwt:
